@@ -1,4 +1,4 @@
-const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3000') + '/rest/v1'
+const API_BASE = `${import.meta.env.VITE_API_URL ?? ''}/rest/v1`
 
 async function get(path) {
   const res = await fetch(`${API_BASE}${path}`)

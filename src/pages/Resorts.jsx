@@ -13,6 +13,12 @@ import Footer from '../components/Footer';
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80';
 
+const scrollPageToTop = () => {
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+};
+
 const formatResort = (resort) => ({
   id: resort.id,
   title: resort.location,
@@ -92,7 +98,7 @@ const Resorts = () => {
 
   // Jump back to the top whenever the page or search changes.
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollPageToTop();
   }, [currentPage, searchQuery]);
 
   const closeModal = () => {
@@ -111,8 +117,7 @@ const Resorts = () => {
 
   const handlePageChange = (pageNumber) => {
     if (pageNumber === currentPage) return;
-    // Scroll immediately for responsiveness; the effect re-scrolls after render.
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollPageToTop();
     setCurrentPage(pageNumber);
   };
 
