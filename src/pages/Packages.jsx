@@ -7,7 +7,7 @@ import { Pagination, Navigation, Autoplay } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/pagination';
 import 'swiper/css/navigation';
-import { supabase } from '../lib/supabaseClient';
+import { fetchPackages } from '../lib/api';
 import Footer from '../components/Footer';
 
 const Packages = () => {
@@ -26,20 +26,10 @@ const Packages = () => {
 
   // Fetch packages when tab changes
   useEffect(() => {
-    const fetchPackages = async () => {
+    const loadPackages = async () => {
       setLoading(true);
       try {
-        let query = supabase
-          .from('tour_packages')
-          .select('*');
-
-        if (activeTab) {
-          query = query.eq('category', activeTab);
-        }
-
-        const { data, error } = await query;
-
-        if (error) throw error;
+        const data = await fetchPackages(activeTab);
 
         // Transform data to match UI structure
         const formattedData = data.map(pkg => ({
@@ -66,7 +56,7 @@ const Packages = () => {
       }
     };
 
-    fetchPackages();
+    loadPackages();
   }, [activeTab]);
 
   const handleTabChange = (tabId) => {

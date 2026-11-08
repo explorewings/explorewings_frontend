@@ -7,102 +7,113 @@ import { Pagination, Navigation, Autoplay } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/pagination';
 import 'swiper/css/navigation';
-import { supabase } from '../lib/supabaseClient';
+import { fetchResort, fetchResorts } from '../lib/api';
 import Footer from '../components/Footer';
 
+const FALLBACK_IMAGE =
+  'https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80';
+
+const formatResort = (resort) => ({
+  id: resort.id,
+  title: resort.location,
+  price: `₹${resort.price.toLocaleString('en-IN')}`,
+  image: resort.image1 || FALLBACK_IMAGE,
+  image2: resort.image2 || resort.image1 || FALLBACK_IMAGE,
+  image3: resort.image3 || resort.image1 || FALLBACK_IMAGE,
+  description: resort.description,
+  rating: resort.ratings || 4.5,
+  price_value: resort.price,
+});
+
 const Resorts = () => {
+  const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [resorts, setResorts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedResort, setSelectedResort] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
   const cardsPerPage = 12;
 
-  // Fetch resorts from Supabase
+  // Debounce the search box so typing does not fire a request per keystroke.
   useEffect(() => {
-    const fetchResorts = async () => {
+    const timer = setTimeout(() => {
+      setSearchQuery(searchInput.trim());
+      setCurrentPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  // Server-side pagination + search: only the current page is fetched.
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadResorts = async () => {
       setLoading(true);
       try {
-        const { data, error } = await supabase
-          .from('resorts')
-          .select('*')
-          .order('created_at', { ascending: false });
-
-        if (error) throw error;
-
-        // Transform data to match UI structure
-        const formattedData = data.map(resort => ({
-          id: resort.id,
-          title: resort.location,
-          price: `₹${resort.price.toLocaleString('en-IN')}`,
-          image: resort.image1 || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80',
-          image2: resort.image2 || resort.image1 || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80',
-          image3: resort.image3 || resort.image1 || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80',
-          description: resort.description,
-          rating: resort.ratings || 4.5,
-          reviews: Math.floor(Math.random() * 2000) + 500,
-          price_value: resort.price
-        }));
-
-        setResorts(formattedData);
+        const data = await fetchResorts({
+          page: currentPage,
+          limit: cardsPerPage,
+          q: searchQuery,
+        });
+        if (cancelled) return;
+        setResorts((data.items || []).map(formatResort));
+        setTotalPages(data.totalPages || 0);
       } catch (error) {
+        if (cancelled) return;
         console.error('Error fetching resorts:', error);
+        setResorts([]);
+        setTotalPages(0);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
-    fetchResorts();
-  }, []);
+    loadResorts();
+    return () => {
+      cancelled = true;
+    };
+  }, [currentPage, searchQuery]);
 
   const handleViewNow = (resort) => {
     setSelectedResort(resort);
     setIsModalOpen(true);
+
+    // List responses only carry the cover image; fetch the full gallery lazily.
+    fetchResort(resort.id)
+      .then((full) => {
+        setSelectedResort((prev) =>
+          prev && prev.id === full.id ? formatResort(full) : prev,
+        );
+      })
+      .catch((error) => console.error('Error fetching resort details:', error));
   };
 
-  // Reset to first page when search query changes
+  // Jump back to the top whenever the page or search changes.
   useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery]);
-
-  // Scroll to top when resorts data loads or page changes
-  useEffect(() => {
-    // Wait for content to be rendered
-    const timer = setTimeout(() => {
-      window.scrollTo(0, 0);
-      // Fallback for smooth scrolling
-      setTimeout(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }, 10);
-    }, 200);
-    
-    return () => clearTimeout(timer);
-  }, [resorts, currentPage]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentPage, searchQuery]);
 
   const closeModal = () => {
     setIsModalOpen(false);
     setSelectedResort(null);
   };
 
-  const filteredResorts = resorts.filter(resort =>
-    resort.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    resort.description.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const currentResorts = resorts;
 
-  // Pagination logic
-  const indexOfLastCard = currentPage * cardsPerPage;
-  const indexOfFirstCard = indexOfLastCard - cardsPerPage;
-  const currentResorts = filteredResorts.slice(indexOfFirstCard, indexOfLastCard);
-  const totalPages = Math.ceil(filteredResorts.length / cardsPerPage);
+  const gallery = selectedResort
+    ? [...new Set(
+        [selectedResort.image, selectedResort.image2, selectedResort.image3]
+          .filter(Boolean),
+      )]
+    : [];
 
   const handlePageChange = (pageNumber) => {
+    if (pageNumber === currentPage) return;
+    // Scroll immediately for responsiveness; the effect re-scrolls after render.
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     setCurrentPage(pageNumber);
-    // Force scroll to top immediately and then smooth
-    window.scrollTo(0, 0);
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 100);
   };
 
   const containerVariants = {
@@ -166,8 +177,8 @@ const Resorts = () => {
               type="text"
               placeholder="Search resorts..."
               className="w-full px-4 py-3 pl-12 rounded-lg bg-gray-900/50 border border-gray-700/50 text-white placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-red-500 backdrop-blur-sm"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
             />
             <FiSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 text-xl" />
           </div>
@@ -208,6 +219,8 @@ const Resorts = () => {
                     <img
                       src={resort.image}
                       alt={resort.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
                     />
                     <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/60 to-black/80 group-hover:from-black/60 group-hover:via-black/50 group-hover:to-black/70 transition-all duration-500"></div>
@@ -398,37 +411,20 @@ const Resorts = () => {
                   }}
                   autoplay={{ delay: 5000, disableOnInteraction: false }}
                   className="h-full"
+                  key={gallery.join('|')}
                 >
-                  <SwiperSlide>
-                    <div className="relative h-full">
-                      <img
-                        src={selectedResort.image}
-                        alt={selectedResort.title}
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
-                    </div>
-                  </SwiperSlide>
-                  <SwiperSlide>
-                    <div className="relative h-full">
-                      <img
-                        src={selectedResort.image2}
-                        alt={selectedResort.title}
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
-                    </div>
-                  </SwiperSlide>
-                  <SwiperSlide>
-                    <div className="relative h-full">
-                      <img
-                        src={selectedResort.image3}
-                        alt={selectedResort.title}
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
-                    </div>
-                  </SwiperSlide>
+                  {gallery.map((src, index) => (
+                    <SwiperSlide key={`${src}-${index}`}>
+                      <div className="relative h-full">
+                        <img
+                          src={src}
+                          alt={selectedResort.title}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+                      </div>
+                    </SwiperSlide>
+                  ))}
                 </Swiper>
 
                 {/* Custom Navigation Buttons */}

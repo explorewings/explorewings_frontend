@@ -7,4 +7,12 @@ export default defineConfig({
   optimizeDeps: {
     include: ['react-leaflet'],
   },
+  server: {
+    proxy: {
+      '/rest': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+      },
+    },
+  },
 })

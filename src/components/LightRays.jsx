@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Renderer, Program, Triangle, Mesh } from "ogl";
 
 const DEFAULT_COLOR = "#ffffff";
@@ -62,6 +62,50 @@ const LightRays = ({
   const cleanupFunctionRef = useRef(null);
   const [isVisible, setIsVisible] = useState(true);
   const observerRef = useRef(null);
+
+  const applyResponsiveUniforms = useCallback((u, viewportWidthCSS) => {
+    if (!u) return;
+    const isSmall = mobileBoost && viewportWidthCSS < 768;
+
+    const finalRaysSpeed = isSmall ? raysSpeed * 1.15 : raysSpeed * 1.05;
+    const finalLightSpread = isSmall ? lightSpread * 1.5 : lightSpread * 1.15;
+    const finalRayLength = isSmall ? rayLength * 1.5 : rayLength * 1.2;
+    const finalSaturation = isSmall ? saturation * 1.3 : saturation * 1.1;
+    const finalMouseInfluence = isSmall ? mouseInfluence * 1.15 : mouseInfluence;
+    const finalDistortion = isSmall ? Math.max(distortion, 0.1) : distortion;
+    const finalFadeDistance = isSmall ? Math.max(fadeDistance * 0.95, 0.9) : fadeDistance;
+    const isXSmall = viewportWidthCSS < 480.0;
+    const finalIntensity = isSmall ? (isXSmall ? 1.8 : 1.6) : 1.25;
+
+    let rgb = hexToRgb(raysColor);
+    if (isSmall) {
+      rgb = rgb.map((c) => Math.min(1.0, c * 1.25));
+    }
+
+    u.raysColor.value = rgb;
+    u.raysSpeed.value = finalRaysSpeed;
+    u.lightSpread.value = finalLightSpread;
+    u.rayLength.value = finalRayLength;
+    u.pulsating.value = pulsating ? 1.0 : 0.0;
+    u.fadeDistance.value = finalFadeDistance;
+    u.saturation.value = finalSaturation;
+    u.mouseInfluence.value = finalMouseInfluence;
+    u.noiseAmount.value = noiseAmount;
+    u.distortion.value = finalDistortion;
+    u.intensity.value = finalIntensity;
+  }, [
+    mobileBoost,
+    raysSpeed,
+    lightSpread,
+    rayLength,
+    saturation,
+    mouseInfluence,
+    distortion,
+    fadeDistance,
+    raysColor,
+    pulsating,
+    noiseAmount,
+  ]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -245,38 +289,6 @@ void main() {
       const mesh = new Mesh(gl, { geometry, program });
       meshRef.current = mesh;
 
-      const applyResponsiveUniforms = (u, viewportWidthCSS) => {
-        if (!u) return;
-        const isSmall = mobileBoost && viewportWidthCSS < 768;
-
-        const finalRaysSpeed = isSmall ? raysSpeed * 1.15 : raysSpeed * 1.05;
-        const finalLightSpread = isSmall ? lightSpread * 1.5 : lightSpread * 1.15;
-        const finalRayLength = isSmall ? rayLength * 1.5 : rayLength * 1.2;
-        const finalSaturation = isSmall ? saturation * 1.3 : saturation * 1.1;
-        const finalMouseInfluence = isSmall ? mouseInfluence * 1.15 : mouseInfluence;
-        const finalDistortion = isSmall ? Math.max(distortion, 0.1) : distortion;
-        const finalFadeDistance = isSmall ? Math.max(fadeDistance * 0.95, 0.9) : fadeDistance;
-        const isXSmall = viewportWidthCSS < 480.0;
-        const finalIntensity = isSmall ? (isXSmall ? 1.8 : 1.6) : 1.25;
-
-        let rgb = hexToRgb(raysColor);
-        if (isSmall) {
-          rgb = rgb.map((c) => Math.min(1.0, c * 1.25));
-        }
-
-        u.raysColor.value = rgb;
-        u.raysSpeed.value = finalRaysSpeed;
-        u.lightSpread.value = finalLightSpread;
-        u.rayLength.value = finalRayLength;
-        u.pulsating.value = pulsating ? 1.0 : 0.0;
-        u.fadeDistance.value = finalFadeDistance;
-        u.saturation.value = finalSaturation;
-        u.mouseInfluence.value = finalMouseInfluence;
-        u.noiseAmount.value = noiseAmount;
-        u.distortion.value = finalDistortion;
-        u.intensity.value = finalIntensity;
-      };
-
       const updatePlacement = () => {
         if (!containerRef.current || !renderer) return;
 
@@ -386,6 +398,8 @@ void main() {
     mouseInfluence,
     noiseAmount,
     distortion,
+    mobileBoost,
+    applyResponsiveUniforms,
   ]);
 
   useEffect(() => {
@@ -416,6 +430,7 @@ void main() {
     noiseAmount,
     distortion,
     mobileBoost,
+    applyResponsiveUniforms,
   ]);
 
   useEffect(() => {

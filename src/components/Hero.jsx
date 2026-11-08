@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import { Plane, MapPin, Star, ArrowRight, Globe, Hotel } from 'lucide-react'
+import { MapPin, ArrowRight, Globe, Hotel } from 'lucide-react'
 import { Link } from 'react-router-dom';
 // Removed LightRays background; using CSS aurora instead
 
@@ -31,12 +31,6 @@ const Hero = () => {
       }
     }
   }, [handleMouseMove])
-
-  // Reduce number of floating elements
-  const floatingElements = [
-    { icon: Plane, delay: '0s', position: 'top-20 left-20' },
-    { icon: Star, delay: '2s', position: 'bottom-40 left-32' }
-  ]
 
   return (
     <section className="relative w-full bg-gray-900/80 ">
