@@ -2,13 +2,17 @@ import React from 'react';
 import { Instagram, Facebook, Twitter, Mail, Phone, MapPin, Send } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+const WHATSAPP_URL = `https://wa.me/918590880560?text=${encodeURIComponent(
+  'Hi Explore Wings, I would like to know more about your packages.'
+)}`;
+
 const Footer = () => {
   const navLinks = [
     { name: 'Home', to: '/' },
     { name: 'Packages', to: '/Packages' },
     { name: 'Resorts', to: '/Resorts' },
     { name: 'About', to: '/About' },
-    { name: 'Contact', to: '/Contact' },
+    { name: 'Contact', href: WHATSAPP_URL },
   ];
 
   const socialLinks = [
@@ -47,10 +51,17 @@ const Footer = () => {
             <ul className="space-y-4">
               {navLinks.map(link => (
                 <li key={link.name}>
-                  <Link to={link.to} className="text-gray-300 hover:text-red-400 transition-colors duration-300 flex items-center">
-                    <Send className="w-4 h-4 mr-3" />
-                    {link.name}
-                  </Link>
+                  {link.href ? (
+                    <a href={link.href} target="_blank" rel="noopener noreferrer" className="text-gray-300 hover:text-red-400 transition-colors duration-300 flex items-center">
+                      <Send className="w-4 h-4 mr-3" />
+                      {link.name}
+                    </a>
+                  ) : (
+                    <Link to={link.to} className="text-gray-300 hover:text-red-400 transition-colors duration-300 flex items-center">
+                      <Send className="w-4 h-4 mr-3" />
+                      {link.name}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
@@ -62,7 +73,13 @@ const Footer = () => {
             <ul className="space-y-4 text-gray-300">
               <li className="flex items-start">
                 <MapPin className="w-5 h-5 mr-3 mt-1 flex-shrink-0" />
-                <span>Asiatic Business Centre (6th Floor), Kazhakuttam, Thiruvananthapuram, Kerala </span>
+                <span>
+                  Gayatri Building Technopark
+                  <br />
+                  Phase 1, Technopark Campus (4th Floor)
+                  <br />
+                  Thiruvananthapuram
+                </span>
               </li>
               <li className="flex items-center">
                 <Mail className="w-5 h-5 mr-3" />

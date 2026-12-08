@@ -2,6 +2,11 @@ import React, { useState } from 'react'
 import { Menu, X, Instagram, Facebook } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
+const WHATSAPP_NUMBER = '918590880560'
+const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+  'Hi Explore Wings, I would like to know more about your packages.'
+)}`
+
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
@@ -10,7 +15,7 @@ const Navbar = () => {
     { name: 'Packages', to: '/Packages' },
     { name: 'Resorts', to: '/Resorts' },
     { name: 'About', to: '/About' },
-    { name: 'Contact', to: '/Contact' }
+    { name: 'Contact', href: WHATSAPP_URL }
   ]
 
   return (
@@ -51,15 +56,29 @@ const Navbar = () => {
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center space-x-8">
               {navItems.map((item) => (
-                <Link
-                  key={item.name}
-                  to={item.to}
-                  className="relative px-4 py-2 text-sm font-medium text-white/90 hover:text-white transition-all duration-300 hover:scale-105 group"
-                >
-                  {item.name}
-                  <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-red-400 to-red-300 transition-all duration-300 group-hover:w-full"></span>
-                  <div className="absolute inset-0 bg-white/5 rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-300 -z-10"></div>
-                </Link>
+                item.href ? (
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="relative px-4 py-2 text-sm font-medium text-white/90 hover:text-white transition-all duration-300 hover:scale-105 group"
+                  >
+                    {item.name}
+                    <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-red-400 to-red-300 transition-all duration-300 group-hover:w-full"></span>
+                    <div className="absolute inset-0 bg-white/5 rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-300 -z-10"></div>
+                  </a>
+                ) : (
+                  <Link
+                    key={item.name}
+                    to={item.to}
+                    className="relative px-4 py-2 text-sm font-medium text-white/90 hover:text-white transition-all duration-300 hover:scale-105 group"
+                  >
+                    {item.name}
+                    <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-red-400 to-red-300 transition-all duration-300 group-hover:w-full"></span>
+                    <div className="absolute inset-0 bg-white/5 rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-300 -z-10"></div>
+                  </Link>
+                )
               ))}
             </div>
 
@@ -117,17 +136,33 @@ const Navbar = () => {
         }`}>
           <div className="p-6 space-y-4">
             {navItems.map((item, index) => (
-              <Link
-                key={item.name}
-                to={item.to}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className={`block px-4 py-3 text-white/90 font-medium rounded-xl transition-all duration-200 hover:bg-white/10 hover:text-white hover:scale-105 ${
-                  'animate-fade-in-up'
-                }`}
-                style={{ animationDelay: `${index * 50}ms` }}
-              >
-                {item.name}
-              </Link>
+              item.href ? (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={`block px-4 py-3 text-white/90 font-medium rounded-xl transition-all duration-200 hover:bg-white/10 hover:text-white hover:scale-105 ${
+                    'animate-fade-in-up'
+                  }`}
+                  style={{ animationDelay: `${index * 50}ms` }}
+                >
+                  {item.name}
+                </a>
+              ) : (
+                <Link
+                  key={item.name}
+                  to={item.to}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={`block px-4 py-3 text-white/90 font-medium rounded-xl transition-all duration-200 hover:bg-white/10 hover:text-white hover:scale-105 ${
+                    'animate-fade-in-up'
+                  }`}
+                  style={{ animationDelay: `${index * 50}ms` }}
+                >
+                  {item.name}
+                </Link>
+              )
             ))}
             
             <div className="pt-4 border-t border-white/20 flex justify-start space-x-4">
