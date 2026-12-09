@@ -33,8 +33,8 @@ const MapSection = () => {
         <div className="h-[500px] w-full max-w-5xl mx-auto rounded-2xl overflow-hidden border-4 border-gray-800 shadow-2xl">
           <MapContainer center={position} zoom={15} scrollWheelZoom={false} style={{ height: '100%', width: '100%', backgroundColor: '#1a1a1a' }}>
             <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+              attribution='Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Esri, DeLorme, NAVTEQ'
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
             />
             <Marker position={position}>
               <Popup>
