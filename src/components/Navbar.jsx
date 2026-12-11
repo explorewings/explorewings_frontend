@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Menu, X, Instagram, Facebook } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-const WHATSAPP_NUMBER = '918590880560'
+const WHATSAPP_NUMBER = '919207975213'
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
   'Hi Explore Wings, I would like to know more about your packages.'
 )}`

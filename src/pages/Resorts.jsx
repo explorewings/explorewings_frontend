@@ -503,7 +503,7 @@ const Resorts = () => {
                   <button 
                     onClick={() => {
                       const message = `Hi! I'm interested in booking the ${selectedResort.title} resort for ${selectedResort.price}. Can you please provide more details?`;
-                      const whatsappUrl = `https://wa.me/918921309190?text=${encodeURIComponent(message)}`;
+                      const whatsappUrl = `https://wa.me/919207975213?text=${encodeURIComponent(message)}`;
                       window.open(whatsappUrl, '_blank');
                     }}
                     className="group flex-1 relative overflow-hidden bg-gradient-to-r from-red-500 to-red-600 text-white font-bold py-4 px-8 rounded-2xl transition-all duration-300 hover:shadow-2xl hover:shadow-red-500/25 hover:scale-105 border border-red-400/20"
@@ -518,7 +518,7 @@ const Resorts = () => {
                   </button>
                   <button 
                     onClick={() => {
-                      window.open('tel:+918921309190', '_blank');
+                      window.open('tel:+919207975213', '_blank');
                     }}
                     className="group flex-1 relative overflow-hidden bg-transparent border-2 border-gray-600 text-white font-bold py-4 px-8 rounded-2xl transition-all duration-300 hover:border-red-500 hover:text-red-400 hover:scale-105 backdrop-blur-sm"
                   >
