@@ -91,7 +91,7 @@ const Footer = () => {
               </li>
               <li className="flex items-center">
                 <Phone className="w-5 h-5 mr-3" />
-                <a href="tel:+917510405067" className="hover:text-red-400 transition-colors duration-300">7510405067</a>
+                <a href="tel:+917510405067" className="hover:text-red-400 transition-colors duration-300">+91 7510405067</a>
               </li>
             </ul>
           </div>
